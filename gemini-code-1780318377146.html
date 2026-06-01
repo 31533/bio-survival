@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio Lab: Species Classification Game</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Chakra Petch', sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #06b6d4;
+            border-radius: 3px;
+        }
+        /* Glow effect */
+        .glow-cyan {
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.6);
+        }
+        .text-glow-cyan {
+            text-shadow: 0 0 8px rgba(6, 182, 212, 0.8);
+        }
+        /* Animation keyframes */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        .float-anim {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes pulse-fast {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.05); }
+        }
+        .pulse-cyan {
+            animation: pulse-fast 1.5s infinite;
+        }
+        @keyframes slide-bg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .cyber-gradient {
+            background: linear-gradient(-45deg, #020617, #0f172a, #1e3a8a, #0369a1);
+            background-size: 400% 400%;
+            animation: slide-bg 15s ease infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Header / Scoreboard Info -->
+    <header class="border-b border-cyan-900 bg-[#070f24] p-4 flex justify-between items-center z-10">
+        <div class="flex items-center space-x-2 cursor-pointer" onclick="goHome()">
+            <span class="text-cyan-400 text-2xl font-bold text-glow-cyan tracking-wider"><i class="fa-solid fa-dna mr-1 animate-pulse"></i> BIO-LAB</span>
+            <span class="bg-cyan-950 text-cyan-100 text-xs px-2 py-0.5 rounded font-mono uppercase tracking-widest border border-cyan-600">v1.2.0</span>
+        </div>
+        <div class="flex items-center space-x-4">
+            <div class="text-right">
+                <span class="text-xs text-cyan-400 block uppercase tracking-widest">คะแนนรวมทั้งหมด</span>
+                <span id="global-score" class="text-xl font-bold text-white font-mono text-glow-cyan">0</span>
+            </div>
+            <button onclick="showHelp()" class="bg-cyan-950/50 hover:bg-cyan-900 border border-cyan-700 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300">
+                <i class="fa-solid fa-circle-question text-cyan-400"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Dynamic Container -->
+    <main class="flex-grow flex flex-col items-center justify-center p-4 relative">
+        
+        <!-- ==================== HOME SCREEN ==================== -->
+        <div id="screen-home" class="w-full max-w-4xl py-6 flex flex-col items-center space-y-8">
+            <div class="text-center space-y-3 max-w-2xl">
+                <div class="inline-block px-3 py-1 bg-cyan-950/80 border border-cyan-800 text-cyan-400 text-xs rounded-full font-semibold uppercase tracking-widest mb-2 pulse-cyan">
+                    ห้องปฏิบัติการจำแนกประเภทสัตว์อนาคต
+                </div>
+                <h1 class="text-4xl md:text-6xl font-black text-white uppercase tracking-wider text-glow-cyan">
+                    BIOLOGY <span class="text-cyan-400">RESEARCH</span>
+                </h1>
+                <p class="text-sm md:text-base text-slate-400 leading-relaxed">
+                    ยินดีต้อนรับสู่ภารกิจคัดแยกสายพันธุ์ชีววิทยา! พิสูจน์ความรู้ของคุณเกี่ยวกับ <span class="text-cyan-300 font-bold">สัตว์มีกระดูกสันหลัง / ไม่มีกระดูกสันหลัง</span> และ <span class="text-cyan-300 font-bold">สัตว์เลี้ยงลูกด้วยนม / ไม่เลี้ยงลูกด้วยนม</span> ด้วยระบบจำลองอัจฉริยะ
+                </p>
+            </div>
+
+            <!-- Game Selection Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full px-2">
+                
+                <!-- Game 1 Card -->
+                <div onclick="startGame(1)" class="group cursor-pointer bg-[#0b1329] hover:bg-[#111c44] border-2 border-cyan-950 hover:border-cyan-600 rounded-2xl p-5 flex flex-col justify-between transition-all duration-300 transform hover:-translate-y-1 glow-cyan/0 hover:glow-cyan">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-cyan-950 flex items-center justify-center border border-cyan-700 text-cyan-400 text-2xl group-hover:text-cyan-300 group-hover:bg-cyan-900/40 transition-colors">
+                            <i class="fa-solid fa-boxes-packing"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white group-hover:text-cyan-400 transition-colors">เกมที่ 1: ลากสัตว์เข้ากรง</h3>
+                            <p class="text-sm text-slate-400 mt-2">ลากสัตว์ประเภทต่าง ๆ ลงในกรงกักกันให้ถูกต้องเพื่อป้องกันสารปนเปื้อนก่อนเวลาจะหมดลง!</p>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex items-center justify-between text-xs font-mono text-cyan-400 uppercase tracking-wider">
+                        <span>สถิติ: <span id="g1-best">0</span> คะแนน</span>
+                        <span class="flex items-center gap-1 group-hover:translate-x-1 transition-transform">เล่นเลย <i class="fa-solid fa-arrow-right"></i></span>
+                    </div>
+                </div>
+
+                <!-- Game 2 Card -->
+                <div onclick="startGame(2)" class="group cursor-pointer bg-[#0b1329] hover:bg-[#111c44] border-2 border-cyan-950 hover:border-cyan-600 rounded-2xl p-5 flex flex-col justify-between transition-all duration-300 transform hover:-translate-y-1 glow-cyan/0 hover:glow-cyan">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-cyan-950 flex items-center justify-center border border-cyan-700 text-cyan-400 text-2xl group-hover:text-cyan-300 group-hover:bg-cyan-900/40 transition-colors">
+                            <i class="fa-solid fa-crosshairs"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white group-hover:text-cyan-400 transition-colors">เกมที่ 2: ยิงทำลายล้างเป้าหมาย</h3>
+                            <p class="text-sm text-slate-400 mt-2">ยิงสัตว์ที่ลอยผ่านหน้าจอให้ถูกตัวตามเงื่อนไขที่ห้องปฏิบัติการกำหนด ห้ามยิงมั่วล่ะ!</p>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex items-center justify-between text-xs font-mono text-cyan-400 uppercase tracking-wider">
+                        <span>สถิติ: <span id="g2-best">0</span> คะแนน</span>
+                        <span class="flex items-center gap-1 group-hover:translate-x-1 transition-transform">เล่นเลย <i class="fa-solid fa-arrow-right"></i></span>
+                    </div>
+                </div>
+
+                <!-- Game 3 Card -->
+                <div onclick="startGame(3)" class="group cursor-pointer bg-[#0b1329] hover:bg-[#111c44] border-2 border-cyan-950 hover:border-cyan-600 rounded-2xl p-5 flex flex-col justify-between transition-all duration-300 transform hover:-translate-y-1 glow-cyan/0 hover:glow-cyan">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-cyan-950 flex items-center justify-center border border-cyan-700 text-cyan-400 text-2xl group-hover:text-cyan-300 group-hover:bg-cyan-900/40 transition-colors">
+                            <i class="fa-solid fa-bolt animate-pulse"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white group-hover:text-cyan-400 transition-colors">เกมที่ 3: สัตว์ร้ายไล่ล่าชีวะ</h3>
+                            <p class="text-sm text-slate-400 mt-2">สัตว์ยักษ์กำลังไล่กวดคุณ! วิเคราะห์ประเภทของมันให้ถูกต้องทันเวลาเพื่อป้องกันการโจมตี!</p>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex items-center justify-between text-xs font-mono text-cyan-400 uppercase tracking-wider">
+                        <span>สถิติ: <span id="g3-best">0</span> คะแนน</span>
+                        <span class="flex items-center gap-1 group-hover:translate-x-1 transition-transform">เล่นเลย <i class="fa-solid fa-arrow-right"></i></span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Biology Review Area -->
+            <div class="w-full bg-[#070f24] border border-cyan-950/80 rounded-2xl p-6 flex flex-col md:flex-row gap-6 items-center">
+                <div class="flex-shrink-0 text-center md:text-left">
+                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-cyan-950 text-cyan-400 border border-cyan-800 text-2xl mb-2">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-white">ทบทวนความรู้สั้นๆ</h4>
+                    <p class="text-xs text-slate-400">ก่อนเริ่มลุยภารกิจ</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full text-xs text-slate-300">
+                    <div class="p-3 bg-cyan-950/25 border border-cyan-900/40 rounded-xl">
+                        <p class="font-bold text-cyan-400 mb-1">🧬 การมีกระดูกสันหลัง</p>
+                        <p><strong class="text-white">มีกระดูกสันหลัง:</strong> มีแกนกระดูกพยุงร่างกาย (ปลา, สัตว์สะเทินน้ำสะเทินบก, สัตว์เลื้อยคลาน, นก, สัตว์เลี้ยงลูกด้วยนม)</p>
+                        <p class="mt-1"><strong class="text-white">ไม่มีกระดูกสันหลัง:</strong> ไม่มีโครงกระดูกภายใน (แมลง, หมึก, พยาธิ, แมงกะพรุน, ดาวทะเล)</p>
+                    </div>
+                    <div class="p-3 bg-cyan-950/25 border border-cyan-900/40 rounded-xl">
+                        <p class="font-bold text-cyan-400 mb-1">🍼 การเลี้ยงลูกด้วยนม</p>
+                        <p><strong class="text-white">เลี้ยงลูกด้วยนม:</strong> มีต่อมน้ำนม, มีขนแบบเส้นผม, ออกลูกเป็นตัว (ยกเว้นตุ่นปากเป็ด, ตัวกินมดหนาม), อุณหภูมิร่างกายคงที่ เช่น สุนัข, วาฬ, มนุษย์, ค้างคาว</p>
+                        <p class="mt-1"><strong class="text-white">ไม่เลี้ยงลูกด้วยนม:</strong> นก, ปลา, สัตว์เลื้อยคลาน, สัตว์ครึ่งบกครึ่งน้ำ, และสัตว์ไม่มีกระดูกสันหลังทั้งหมด</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BUTTON: View Creators (Group 2) -->
+            <div class="w-full flex justify-center pt-2">
+                <button onclick="showCreators()" class="px-8 py-3 bg-cyan-950/40 hover:bg-cyan-900/60 border-2 border-cyan-900 hover:border-cyan-500 rounded-xl text-cyan-400 hover:text-white font-bold transition-all duration-300 flex items-center gap-2 transform hover:scale-105 active:scale-95 glow-cyan/30">
+                    <i class="fa-solid fa-users-gear text-lg"></i> ข้อมูลคณะผู้จัดทำ (Group 2)
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== GAME 1: CAGE SORTING ==================== -->
+        <div id="screen-game-1" class="hidden w-full max-w-4xl flex flex-col space-y-4">
+            <!-- Game Info & Progress Bar -->
+            <div class="bg-[#0b1329] border border-cyan-900 rounded-xl p-4 flex flex-wrap gap-4 justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <button onclick="goHome()" class="px-3 py-1.5 bg-cyan-950 hover:bg-cyan-900 border border-cyan-800 rounded-lg text-sm text-cyan-400 flex items-center gap-1 transition-colors">
+                        <i class="fa-solid fa-chevron-left"></i> เมนูหลัก
+                    </button>
+                    <div>
+                        <span class="text-xs text-slate-400 block uppercase font-mono">GAME 1: ลากเข้ากรง</span>
+                        <h2 class="text-lg font-bold text-white tracking-wide">แยกสายพันธุ์เร่งด่วน!</h2>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-6 font-mono">
+                    <div class="text-center">
+                        <span class="text-xs text-slate-400 block">เวลาที่เหลือ</span>
+                        <span id="g1-time" class="text-2xl font-bold text-cyan-400">30s</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-xs text-slate-400 block">คะแนนปัจจุบัน</span>
+                        <span id="g1-score" class="text-2xl font-bold text-white">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Play Zone Instructions -->
+            <div class="text-center bg-[#0e1738] border border-cyan-950 py-2.5 rounded-lg text-sm">
+                <span class="text-cyan-400 font-semibold"><i class="fa-solid fa-circle-info mr-1"></i> วิธีเล่น:</span> ลากการ์ดสัตว์ตรงกลางไปใส่กรงซ้ายหรือขวาตามหมวดหมู่ที่กำหนด (หรือกดปุ่มลูกศรใต้การ์ดบนมือถือ)
+            </div>
+
+            <!-- Sorting Playground -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 relative min-h-[460px]">
+                <!-- Left Cage -->
+                <div id="g1-cage-left" class="bg-[#040814] border-2 border-dashed border-cyan-900/60 hover:border-cyan-500 rounded-2xl flex md:flex-col items-center justify-between p-3 md:p-4 transition-colors relative overflow-hidden">
+                    <div class="absolute top-0 inset-x-0 h-1.5 bg-cyan-600"></div>
+                    <h3 id="g1-cage-left-title" class="text-sm md:text-lg font-black text-cyan-400 uppercase text-center tracking-widest w-full my-1 md:mt-2">มีกระดูกสันหลัง (กรงซ้าย)</h3>
+                    <div class="hidden md:flex flex-grow flex-col justify-center items-center text-center px-4">
+                        <i class="fa-solid fa-arrow-left text-3xl text-cyan-900/40 mb-3 animate-pulse"></i>
+                        <p class="text-xs text-slate-500">ลากมาปล่อยที่นี่ หรือกดปุ่มฝั่งซ้าย</p>
+                    </div>
+                    <div class="hidden md:block w-full bg-cyan-950/20 py-2 border border-cyan-900/40 rounded-lg text-center font-mono text-xs text-cyan-300">
+                        กรงควบคุมที่ 1
+                    </div>
+                </div>
+
+                <!-- Center Card Holder -->
+                <div class="flex flex-col items-center justify-center bg-[#070f24] border border-cyan-950 rounded-2xl p-4 relative order-first md:order-none">
+                    <div class="absolute top-2 right-2 text-xs text-slate-500 font-mono" id="g1-progress-card">1/10</div>
+                    
+                    <!-- Dynamic Swipable Card -->
+                    <div id="g1-card" class="w-full max-w-[180px] md:max-w-[200px] aspect-[4/5] bg-gradient-to-br from-[#111c44] to-[#040814] border-2 border-cyan-600 rounded-2xl flex flex-col items-center justify-between p-4 glow-cyan cursor-grab active:cursor-grabbing transform transition-all duration-200 float-anim select-none" draggable="true">
+                        <div class="w-full flex justify-between items-center text-xs text-cyan-400 font-mono">
+                            <span>🧬 SPECIMEN</span>
+                            <span id="g1-card-code">#B-01</span>
+                        </div>
+                        <div class="flex flex-col items-center justify-center my-2 md:my-4">
+                            <div id="g1-card-emoji" class="text-5xl md:text-6xl mb-2 md:mb-3 filter drop-shadow-[0_0_15px_rgba(6,182,212,0.5)]">🐙</div>
+                            <h4 id="g1-card-name" class="text-lg md:text-xl font-bold text-white text-center tracking-wide">หมึกยักษ์</h4>
+                        </div>
+                        <div class="w-full text-center py-1 bg-cyan-950/50 border border-cyan-900 rounded-lg text-xs text-slate-300">
+                            ข้อมูลชีวภาพลับ
+                        </div>
+                    </div>
+
+                    <!-- Mobile Assist Buttons -->
+                    <div class="flex justify-between w-full mt-4 gap-4 px-2">
+                        <button onclick="sortCardMobile('left')" class="flex-1 bg-cyan-950 hover:bg-cyan-900 text-cyan-200 border border-cyan-800 py-3 rounded-xl font-bold flex items-center justify-center gap-1 transition-all active:scale-95 text-xs">
+                            <i class="fa-solid fa-arrow-left"></i> กรงซ้าย
+                        </button>
+                        <button onclick="sortCardMobile('right')" class="flex-1 bg-cyan-950 hover:bg-cyan-900 text-cyan-200 border border-cyan-800 py-3 rounded-xl font-bold flex items-center justify-center gap-1 transition-all active:scale-95 text-xs">
+                            กรงขวา <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Cage -->
+                <div id="g1-cage-right" class="bg-[#040814] border-2 border-dashed border-cyan-900/60 hover:border-cyan-500 rounded-2xl flex md:flex-col items-center justify-between p-3 md:p-4 transition-colors relative overflow-hidden">
+                    <div class="absolute top-0 inset-x-0 h-1.5 bg-cyan-600"></div>
+                    <h3 id="g1-cage-right-title" class="text-sm md:text-lg font-black text-cyan-400 uppercase text-center tracking-widest w-full my-1 md:mt-2">ไม่มีกระดูกสันหลัง (กรงขวา)</h3>
+                    <div class="hidden md:flex flex-grow flex-col justify-center items-center text-center px-4">
+                        <i class="fa-solid fa-arrow-right text-3xl text-cyan-900/40 mb-3 animate-pulse"></i>
+                        <p class="text-xs text-slate-500">ลากมาปล่อยที่นี่ หรือกดปุ่มฝั่งขวา</p>
+                    </div>
+                    <div class="hidden md:block w-full bg-cyan-950/20 py-2 border border-cyan-900/40 rounded-lg text-center font-mono text-xs text-cyan-300">
+                        กรงควบคุมที่ 2
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== GAME 2: SHOOTER GAME ==================== -->
+        <div id="screen-game-2" class="hidden w-full max-w-4xl flex flex-col space-y-4">
+            <!-- Game Info & Condition -->
+            <div class="bg-[#0b1329] border border-cyan-900 rounded-xl p-4 flex flex-wrap gap-4 justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <button onclick="goHome()" class="px-3 py-1.5 bg-cyan-950 hover:bg-cyan-900 border border-cyan-800 rounded-lg text-sm text-cyan-400 flex items-center gap-1 transition-colors">
+                        <i class="fa-solid fa-chevron-left"></i> เมนูหลัก
+                    </button>
+                    <div>
+                        <span class="text-xs text-slate-400 block uppercase font-mono">GAME 2: เล็งยิงเป้าหมาย</span>
+                        <h2 class="text-lg font-bold text-white tracking-wide">วิเคราะห์สแกนหาเป้าหมาย</h2>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-6 font-mono">
+                    <div class="text-center">
+                        <span class="text-xs text-slate-400 block">เวลาที่เหลือ</span>
+                        <span id="g2-time" class="text-2xl font-bold text-cyan-400">30s</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-xs text-slate-400 block">คะแนนปัจจุบัน</span>
+                        <span id="g2-score" class="text-2xl font-bold text-white">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shooter HUD -->
+            <div class="bg-cyan-950/30 border border-cyan-800/80 rounded-xl p-3 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <span class="w-3 h-3 rounded-full bg-cyan-500 pulse-cyan"></span>
+                    <span class="text-sm font-semibold tracking-wide">เป้าหมายที่ห้องทดลองต้องการทำลายล้าง:</span>
+                </div>
+                <div id="g2-target-condition" class="bg-cyan-900/80 text-white font-black text-sm md:text-base px-4 py-1.5 rounded-lg border border-cyan-500 uppercase tracking-widest text-glow-cyan animate-pulse">
+                    สัตว์เลี้ยงลูกด้วยนม
+                </div>
+            </div>
+
+            <!-- Shooting Canvas-like Container -->
+            <div id="g2-shooting-area" class="w-full h-[400px] bg-[#030712] border-2 border-cyan-950 rounded-2xl relative overflow-hidden cursor-crosshair">
+                <div class="absolute inset-0 bg-[linear-gradient(to_right,#0c1a30_1px,transparent_1px),linear-gradient(to_bottom,#0c1a30_1px,transparent_1px)] bg-[size:40px_40px] opacity-25"></div>
+                
+                <div id="g2-reticle" class="absolute w-10 h-10 border-2 border-cyan-500 rounded-full -translate-x-1/2 -translate-y-1/2 pointer-events-none hidden md:flex items-center justify-center opacity-75">
+                    <div class="w-1.5 h-1.5 bg-cyan-400 rounded-full"></div>
+                </div>
+
+                <div id="g2-ready-screen" class="absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center z-20 p-6 text-center">
+                    <div class="w-20 h-20 bg-cyan-950 border border-cyan-700 rounded-full flex items-center justify-center text-4xl text-cyan-400 mb-4 animate-bounce">
+                        <i class="fa-solid fa-crosshairs"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">เริ่มภารกิจยิงคัดแยกชีวะ</h3>
+                    <p class="text-sm text-slate-400 max-w-md mb-6">
+                        สัตว์ต่างๆ จะลอยขึ้นมาบนหน้าจอ <strong class="text-cyan-400">ยิงเฉพาะสัตว์ประเภทที่กำหนดที่หัวข้อด้านบน</strong> เพื่อรับคะแนน หากยิงผิดตัวหรือยิงตัวประกอบที่ไม่เกี่ยวเวลาจะถูกหัก 2 วินาที!
+                    </p>
+                    <button onclick="runGame2Loop()" class="px-6 py-3 bg-cyan-600 hover:bg-cyan-500 border border-cyan-400 rounded-xl text-white font-bold tracking-wider transition-all transform hover:scale-105 active:scale-95 glow-cyan">
+                        เข้าสู่สนามยิง
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== GAME 3: HUNTER SURVIVAL TRIVIA ==================== -->
+        <div id="screen-game-3" class="hidden w-full max-w-4xl flex flex-col space-y-4">
+            <!-- Game Info Header -->
+            <div class="bg-[#0b1329] border border-cyan-900 rounded-xl p-4 flex flex-wrap gap-4 justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <button onclick="goHome()" class="px-3 py-1.5 bg-cyan-950 hover:bg-cyan-900 border border-cyan-800 rounded-lg text-sm text-cyan-400 flex items-center gap-1 transition-colors">
+                        <i class="fa-solid fa-chevron-left"></i> เมนูหลัก
+                    </button>
+                    <div>
+                        <span class="text-xs text-slate-400 block uppercase font-mono">GAME 3: หลบหนีสัตว์ร้าย</span>
+                        <h2 class="text-lg font-bold text-white tracking-wide">วิเคราะห์ศัตรูฉุกเฉิน!</h2>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-6 font-mono">
+                    <div class="text-right">
+                        <span class="text-xs text-slate-400 block mb-1 text-center md:text-right">ระบบพยุงชีพ (HP)</span>
+                        <div id="g3-hearts" class="flex space-x-1.5 text-lg text-cyan-400 text-glow-cyan">
+                            <i class="fa-solid fa-heart"></i>
+                            <i class="fa-solid fa-heart"></i>
+                            <i class="fa-solid fa-heart"></i>
+                            <i class="fa-solid fa-heart"></i>
+                            <i class="fa-solid fa-heart"></i>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-xs text-slate-400 block">จำนวนผู้ล่าที่จำแนก</span>
+                        <span id="g3-score" class="text-2xl font-bold text-white">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Survival Battle Arena -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                
+                <!-- Left Column: Visual Representation -->
+                <div class="md:col-span-5 bg-[#040814] border-2 border-cyan-950 rounded-2xl p-4 flex flex-col justify-between items-center h-[280px] md:h-[350px] relative overflow-hidden">
+                    <div class="absolute inset-0 bg-[linear-gradient(45deg,#0a1530_25%,transparent_25%,transparent_50%,#0a1530_50%,#0a1530_75%,transparent_75%,transparent)] bg-[size:40px_40px] opacity-10"></div>
+                    
+                    <span class="text-xs font-mono text-cyan-400 border border-cyan-900 bg-cyan-950/20 px-2 py-0.5 rounded tracking-widest z-10">WARNING: BEAST CLOSING IN</span>
+
+                    <div class="w-full flex-grow flex items-center justify-between px-6 relative">
+                        <div class="flex flex-col items-center z-10">
+                            <div class="text-4xl filter drop-shadow-[0_0_10px_rgba(59,130,246,0.6)]">🏃</div>
+                            <span class="text-[10px] text-blue-400 font-mono mt-1 uppercase tracking-wider bg-blue-950/50 px-1 border border-blue-900 rounded">คุณ</span>
+                        </div>
+
+                        <div class="absolute inset-x-12 h-1 bg-gradient-to-r from-blue-950 via-cyan-950 to-cyan-800 rounded-full">
+                            <div id="g3-chase-indicator" class="absolute right-0 -top-2 w-5 h-5 bg-cyan-500 rounded-full border-2 border-white flex items-center justify-center text-[10px] text-white animate-ping"></div>
+                        </div>
+
+                        <div id="g3-hunter-sprite" class="flex flex-col items-center z-10 transform translate-x-0 transition-transform duration-1000">
+                            <div id="g3-beast-emoji" class="text-6xl filter drop-shadow-[0_0_15px_rgba(6,182,212,0.7)] animate-bounce">🦖</div>
+                            <span id="g3-beast-label" class="text-[10px] text-cyan-400 font-mono mt-1 uppercase tracking-wider bg-cyan-950/50 px-1 border border-cyan-900 rounded">สัตว์กินพืชยักษ์</span>
+                        </div>
+                    </div>
+
+                    <div class="w-full space-y-1">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                            <span>ความเร็วการวิเคราะห์</span>
+                            <span id="g3-timer-text">10.0s</span>
+                        </div>
+                        <div class="w-full bg-cyan-950 h-3 rounded-full overflow-hidden border border-cyan-900/40">
+                            <div id="g3-timer-bar" class="bg-cyan-500 h-full w-full transition-all duration-100 ease-linear"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Quiz Control -->
+                <div class="md:col-span-7 bg-[#070f24] border border-cyan-900 rounded-2xl p-6 flex flex-col justify-between h-[350px]">
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center border-b border-cyan-900/50 pb-2">
+                            <span class="text-xs text-cyan-400 font-mono tracking-wider"><i class="fa-solid fa-circle-nodes mr-1"></i> ระบบจำแนกประชากร</span>
+                            <span class="text-xs text-slate-400 font-mono" id="g3-qn-no">สุ่มตัวอย่างอันตราย</span>
+                        </div>
+                        
+                        <div class="space-y-2">
+                            <p class="text-sm text-slate-400 uppercase tracking-widest font-semibold">สัตว์ที่กำลังไล่ล่าคุณอยู่ในปัจจุบันคือ:</p>
+                            <h3 id="g3-question-title" class="text-2xl md:text-3xl font-black text-white tracking-wide">สิงโตทะเล (Sea Lion)</h3>
+                        </div>
+                    </div>
+
+                    <!-- Options Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                        <button onclick="submitG3Answer('มีกระดูกสันหลัง')" class="g3-opt-btn group p-3.5 bg-[#0e1738] hover:bg-[#1e295d] border-2 border-cyan-950 hover:border-cyan-500 text-left rounded-xl font-bold text-sm text-slate-200 transition-all duration-200 active:scale-95 flex items-center justify-between">
+                            <span>มีกระดูกสันหลัง</span>
+                            <i class="fa-solid fa-chevron-right text-cyan-800 group-hover:text-cyan-400 transition-colors"></i>
+                        </button>
+                        <button onclick="submitG3Answer('ไม่มีกระดูกสันหลัง')" class="g3-opt-btn group p-3.5 bg-[#0e1738] hover:bg-[#1e295d] border-2 border-cyan-950 hover:border-cyan-500 text-left rounded-xl font-bold text-sm text-slate-200 transition-all duration-200 active:scale-95 flex items-center justify-between">
+                            <span>ไม่มีกระดูกสันหลัง</span>
+                            <i class="fa-solid fa-chevron-right text-cyan-800 group-hover:text-cyan-400 transition-colors"></i>
+                        </button>
+                        <button onclick="submitG3Answer('สัตว์เลี้ยงลูกด้วยนม')" class="g3-opt-btn group p-3.5 bg-[#0e1738] hover:bg-[#1e295d] border-2 border-cyan-950 hover:border-cyan-500 text-left rounded-xl font-bold text-sm text-slate-200 transition-all duration-200 active:scale-95 flex items-center justify-between">
+                            <span>สัตว์เลี้ยงลูกด้วยนม</span>
+                            <i class="fa-solid fa-chevron-right text-cyan-800 group-hover:text-cyan-400 transition-colors"></i>
+                        </button>
+                        <button onclick="submitG3Answer('สัตว์ไม่เลี้ยงลูกด้วยนม')" class="g3-opt-btn group p-3.5 bg-[#0e1738] hover:bg-[#1e295d] border-2 border-cyan-950 hover:border-cyan-500 text-left rounded-xl font-bold text-sm text-slate-200 transition-all duration-200 active:scale-95 flex items-center justify-between">
+                            <span>สัตว์ไม่เลี้ยงลูกด้วยนม</span>
+                            <i class="fa-solid fa-chevron-right text-cyan-800 group-hover:text-cyan-400 transition-colors"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ==================== GAME OVER SCREEN MODAL ==================== -->
+        <div id="screen-game-over" class="hidden fixed inset-0 bg-slate-950/95 z-40 flex items-center justify-center p-4">
+            <div class="bg-[#0b1329] border-2 border-cyan-500 rounded-3xl p-8 max-w-md w-full text-center glow-cyan relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-cyan-500 via-cyan-900 to-cyan-500"></div>
+                
+                <div class="w-20 h-20 bg-cyan-950 border-2 border-cyan-500 rounded-full flex items-center justify-center text-4xl text-cyan-400 mx-auto mb-6 pulse-cyan">
+                    <i id="game-over-icon" class="fa-solid fa-terminal"></i>
+                </div>
+
+                <h2 id="game-over-title" class="text-3xl font-black text-white tracking-widest text-glow-cyan mb-2 uppercase">LAB DISCONNECTED</h2>
+                <p id="game-over-reason" class="text-sm text-slate-400 mb-6 leading-relaxed">เวลาของคุณหมดแล้ว หรือระบบพยุงชีพได้รับความเสียหายจนถึงขีดจำกัด</p>
+
+                <div class="bg-[#040814] border border-cyan-900 rounded-2xl p-4 mb-6 grid grid-cols-2 gap-4 text-center font-mono">
+                    <div>
+                        <span class="text-xs text-slate-500 block uppercase">คะแนนรอบนี้</span>
+                        <span id="final-score" class="text-2xl font-bold text-white">0</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 block uppercase">ประเภทที่ถูกต้อง</span>
+                        <span id="final-correct-count" class="text-2xl font-bold text-cyan-400">0</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                    <button onclick="retryCurrentGame()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-3 rounded-xl transition-all duration-200 transform active:scale-95 text-sm uppercase tracking-wider glow-cyan">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> เริ่มใหม่อีกครั้ง
+                    </button>
+                    <button onclick="goHome()" class="w-full bg-cyan-950/50 hover:bg-cyan-900 border border-cyan-800 text-cyan-300 font-semibold py-2.5 rounded-xl transition-all duration-200 text-sm">
+                        กลับหน้าหลัก
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== HELP & INFO MODAL ==================== -->
+        <div id="screen-help" class="hidden fixed inset-0 bg-slate-950/90 z-50 flex items-center justify-center p-4">
+            <div class="bg-[#0b1329] border border-cyan-900 rounded-2xl p-6 max-w-lg w-full max-h-[85vh] overflow-y-auto space-y-4">
+                <div class="flex justify-between items-center border-b border-cyan-900 pb-2">
+                    <h3 class="text-xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-book text-cyan-400"></i> คู่มือปฏิบัติภารกิจทางชีววิทยา</h3>
+                    <button onclick="closeHelp()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+                
+                <div class="space-y-4 text-xs md:text-sm text-slate-300 leading-relaxed">
+                    <div>
+                        <h4 class="font-bold text-cyan-400 mb-1">🎯 จุดประสงค์ของเกม</h4>
+                        <p>เพื่อช่วยฝึกทักษะและเรียนรู้ความแตกต่างของการจำแนกกลุ่มสัตว์ในบทเรียนวิชาชีววิทยา:</p>
+                        <ul class="list-disc pl-5 space-y-1 mt-1 text-slate-400">
+                            <li><strong class="text-white">มีกระดูกสันหลัง VS ไม่มีกระดูกสันหลัง:</strong> วัดจากแกนพยุงภายในตัว</li>
+                            <li><strong class="text-white">สัตว์เลี้ยงลูกด้วยนม VS ไม่เลี้ยงลูกด้วยนม:</strong> สังเกตจากต่อมน้ำนม ขน และลักษณะสำคัญของการขยายพันธุ์</li>
+                        </ul>
+                    </div>
+                    <hr class="border-cyan-950">
+                    <div>
+                        <h4 class="font-bold text-cyan-400 mb-1">🕹️ รายละเอียดของแต่ละเกม</h4>
+                        <ul class="space-y-3">
+                            <li class="bg-[#040814] p-2.5 border border-cyan-950 rounded-lg">
+                                <strong class="text-white block">เกมที่ 1: ลากเข้ากรง</strong>
+                                ลากหรือกดปุ่มเพื่อย้ายแผ่นป้ายสัตว์ใส่กรงที่ถูกต้อง ทำแต้มให้ทัน 30 วินาที!
+                            </li>
+                            <li class="bg-[#040814] p-2.5 border border-cyan-950 rounded-lg">
+                                <strong class="text-white block">เกมที่ 2: เล็งยิงเป้าหมาย</strong>
+                                สังเกตเงื่อนไขหัวข้อดีๆ แล้วคลิก/แต้มยิงเฉพาะสัตว์ที่ตรงตามกฎเท่านั้น ยิงผิดโดนลบเวลา 2 วินาที!
+                            </li>
+                            <li class="bg-[#040814] p-2.5 border border-cyan-950 rounded-lg">
+                                <strong class="text-white block">เกมที่ 3: สัตว์ร้ายไล่ล่าชีวะ</strong>
+                                มีพลังชีวิต 5 ดวง มีเวลาจำกัดในแต่ละข้อ หากตอบประเภทสัตว์ที่กำลังวิ่งไล่ได้ถูกจะผลักมันกลับไป หากตอบผิดหรือหมดเวลาจะเสียหัวใจ 1 ดวง!
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="pt-2">
+                    <button onclick="closeHelp()" class="w-full bg-cyan-900 hover:bg-cyan-800 text-white font-bold py-2.5 rounded-xl transition-all duration-200 text-sm">
+                        รับทราบและเข้าใจแล้ว!
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== NEW FEATURE: CREATORS MODAL (GROUP 2) ==================== -->
+        <div id="screen-creators" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-4">
+            <div class="bg-[#070f24] border-2 border-cyan-500 rounded-2xl p-6 max-w-lg w-full glow-cyan relative overflow-hidden max-h-[90vh] overflow-y-auto">
+                <!-- Top Decorative Hazard Bar -->
+                <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-cyan-500 via-cyan-950 to-cyan-500"></div>
+                
+                <!-- Modal Header -->
+                <div class="flex justify-between items-center border-b border-cyan-900/60 pb-3 mb-4">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-solid fa-id-card text-cyan-400 text-xl animate-pulse"></i>
+                        <h3 class="text-xl font-bold text-white tracking-wide uppercase">คณะผู้จัดทำ <span class="text-cyan-400 font-black">Group 2</span></h3>
+                    </div>
+                    <button onclick="closeCreators()" class="text-slate-400 hover:text-white bg-cyan-950/40 hover:bg-cyan-900/60 w-8 h-8 rounded-full flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-xmark text-md"></i>
+                    </button>
+                </div>
+                
+                <!-- Creators List Grid -->
+                <div class="space-y-3 font-mono">
+                    <div class="text-center text-xs text-cyan-400 font-semibold mb-2 bg-cyan-950/30 border border-cyan-900/40 py-1.5 rounded-lg">
+                        รายชื่อสมาชิกกลุ่ม ชั้นมัธยมศึกษาปีที่ 4/5
+                    </div>
+                    
+                    <!-- Member 1 -->
+                    <div class="flex items-center justify-between p-3 bg-cyan-950/20 border border-cyan-950 hover:border-cyan-800 rounded-xl transition-colors">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-6 h-6 rounded-full bg-cyan-900/60 border border-cyan-500 text-white text-xs flex items-center justify-center font-bold">1</span>
+                            <span class="text-sm text-slate-200 font-sans">นาย ธนบดี ภิบาลวัฒนกุล</span>
+                        </div>
+                        <span class="text-xs text-cyan-400 font-bold bg-black/40 px-2 py-1 rounded border border-cyan-950">ม.4/5 เลขที่ 8</span>
+                    </div>
+
+                    <!-- Member 2 -->
+                    <div class="flex items-center justify-between p-3 bg-cyan-950/20 border border-cyan-950 hover:border-cyan-800 rounded-xl transition-colors">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-6 h-6 rounded-full bg-cyan-900/60 border border-cyan-500 text-white text-xs flex items-center justify-center font-bold">2</span>
+                            <span class="text-sm text-slate-200 font-sans">นายภีมเดช เเสนเเก้ว</span>
+                        </div>
+                        <span class="text-xs text-cyan-400 font-bold bg-black/40 px-2 py-1 rounded border border-cyan-950">ม.4/5 เลขที่ 17</span>
+                    </div>
+
+                    <!-- Member 3 -->
+                    <div class="flex items-center justify-between p-3 bg-cyan-950/20 border border-cyan-950 hover:border-cyan-800 rounded-xl transition-colors">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-6 h-6 rounded-full bg-cyan-900/60 border border-cyan-500 text-white text-xs flex items-center justify-center font-bold">3</span>
+                            <span class="text-sm text-slate-200 font-sans">นาย สุเมธ วโนทยาน</span>
+                        </div>
+                        <span class="text-xs text-cyan-400 font-bold bg-black/40 px-2 py-1 rounded border border-cyan-950">ม.4/5 เลขที่ 27</span>
+                    </div>
+
+                    <!-- Member 4 -->
+                    <div class="flex items-center justify-between p-3 bg-cyan-950/20 border border-cyan-950 hover:border-cyan-800 rounded-xl transition-colors">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-6 h-6 rounded-full bg-cyan-900/60 border border-cyan-500 text-white text-xs flex items-center justify-center font-bold">4</span>
+                            <span class="text-sm text-slate-200 font-sans">น.ส.กชพรรณ แว่นสุวรรณ์</span>
+                        </div>
+                        <span class="text-xs text-cyan-400 font-bold bg-black/40 px-2 py-1 rounded border border-cyan-950">ม.4/5 เลขที่ 32</span>
+                    </div>
+
+                    <!-- Member 5 -->
+                    <div class="flex items-center justify-between p-3 bg-cyan-950/20 border border-cyan-950 hover:border-cyan-800 rounded-xl transition-colors">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-6 h-6 rounded-full bg-cyan-900/60 border border-cyan-500 text-white text-xs flex items-center justify-center font-bold">5</span>
+                            <span class="text-sm text-slate-200 font-sans">นาย สุวัชชัย รัตนะ</span>
+                        </div>
+                        <span class="text-xs text-cyan-400 font-bold bg-black/40 px-2 py-1 rounded border border-cyan-950">ม.4/5 เลขที่ 40</span>
+                    </div>
+                </div>
+                
+                <!-- Action Closer Button -->
+                <div class="mt-5 pt-2 border-t border-cyan-900/40">
+                    <button onclick="closeCreators()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2.5 rounded-xl transition-all duration-200 text-sm tracking-wide uppercase">
+                        กลับสู่หน้าหลัก
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-cyan-950 bg-[#020617] py-3 text-center text-xs text-slate-500 px-4">
+        © 2026 Bio-Lab Biology Learning Survival Game. พัฒนาขึ้นมาเพื่อความรู้ด้านสัตวศาสตร์และชีววิทยาชั้นมัธยม
+    </footer>
+
+    <!-- Javascript - Logic & Database -->
+    <script>
+        // ==================== BIOLOGY DATABASE ====================
+        const animalDatabase = [
+            // สัตว์มีกระดูกสันหลัง + เลี้ยงลูกด้วยนม
+            { name: "สุนัข (Dog)", emoji: "🐶", vertebrate: true, mammal: true, note: "มีต่อมน้ำนมและมีขน" },
+            { name: "แมว (Cat)", emoji: "🐱", vertebrate: true, mammal: true, note: "มีต่อมน้ำนม" },
+            { name: "วาฬสีน้ำเงิน (Blue Whale)", emoji: "🐋", vertebrate: true, mammal: true, note: "สัตว์เลี้ยงลูกด้วยนมในทะเล" },
+            { name: "โลมา (Dolphin)", emoji: "🐬", vertebrate: true, mammal: true, note: "ไม่ใช่ปลา แต่เป็นสัตว์เลี้ยงลูกด้วยนม" },
+            { name: "ลิงชิมแปนซี (Chimpanzee)", emoji: "🦍", vertebrate: true, mammal: true, note: "ไพรเมตที่มีความฉลาดสูง" },
+            { name: "ค้างคาว (Bat)", emoji: "🦇", vertebrate: true, mammal: true, note: "สัตว์เลี้ยงลูกด้วยนมชนิดเดียวที่บินได้จริง" },
+            { name: "วัว (Cow)", emoji: "🐄", vertebrate: true, mammal: true, note: "สัตว์เคี้ยวเอื้องเลี้ยงลูกด้วยนม" },
+            { name: "มนุษย์ (Human)", emoji: "🙋‍♂️", vertebrate: true, mammal: true, note: "สัตว์ประเสริฐเลี้ยงลูกด้วยนม" },
+            { name: "ตุ่นปากเป็ด (Platypus)", emoji: "🦆", vertebrate: true, mammal: true, note: "เลี้ยงลูกด้วยนม แต่ออกลูกเป็นไข่!" },
+            { name: "ช้าง (Elephant)", emoji: "🐘", vertebrate: true, mammal: true, note: "สัตว์เลี้ยงลูกด้วยนมบนบกที่ใหญ่ที่สุด" },
+
+            // สัตว์มีกระดูกสันหลัง + ไม่เลี้ยงลูกด้วยนม
+            { name: "ปลากะพง (Sea Bass)", emoji: "🐟", vertebrate: true, mammal: false, note: "สัตว์น้ำมีกระดูกสันหลัง หายใจด้วยเหงือก" },
+            { name: "กบ (Frog)", emoji: "🐸", vertebrate: true, mammal: false, note: "สัตว์สะเทินน้ำสะเทินบก" },
+            { name: "เต่าทะเล (Sea Turtle)", emoji: "🐢", vertebrate: true, mammal: false, note: "สัตว์เลื้อยคลานโบราณ" },
+            { name: "งู (Snake)", emoji: "🐍", vertebrate: true, mammal: false, note: "สัตว์เลื้อยคลานไร้ขา มีกระดูกสันหลังยาว" },
+            { name: "นกพิราบ (Pigeon)", emoji: "🐦", vertebrate: true, mammal: false, note: "สัตว์ปีก ร่างกายปกคลุมด้วยขนเป็นแผง" },
+            { name: "จระเข้ (Crocodile)", emoji: "🐊", vertebrate: true, mammal: false, note: "สัตว์เลื้อยคลานขนาดใหญ่" },
+            { name: "ไก่ (Chicken)", emoji: "🐔", vertebrate: true, mammal: false, note: "สัตว์ปีกมีกระดูกสันหลัง" },
+            { name: "ฉลาม (Shark)", emoji: "🦈", vertebrate: true, mammal: false, note: "ปลากระดูกอ่อน" },
+            { name: "กิ้งก่า (Lizard)", emoji: "🦎", vertebrate: true, mammal: false, note: "สัตว์เลื้อยคลาน" },
+
+            // สัตว์ไม่มีกระดูกสันหลัง + ไม่เลี้ยงลูกด้วยนม
+            { name: "หมึกยักษ์ (Octopus)", emoji: "🐙", vertebrate: false, mammal: false, note: "สัตว์ไม่มีกระดูกสันหลังจำพวกหอย" },
+            { name: "แมงมุม (Spider)", emoji: "🕷️", vertebrate: false, mammal: false, note: "อาร์โทรพอดมี 8 ขา" },
+            { name: "ผึ้ง (Bee)", emoji: "🐝", vertebrate: false, mammal: false, note: "แมลงมี 6 ขา ไม่มีกระดูกสันหลัง" },
+            { name: "ปู (Crab)", emoji: "🦀", vertebrate: false, mammal: false, note: "มีเปลือกแข็งหุ้มภายนอก" },
+            { name: "กุ้ง (Shrimp)", emoji: "🦐", vertebrate: false, mammal: false, note: "สัตว์ไม่มีกระดูกสันหลังมีเปลือก" },
+            { name: "ดาวทะเล (Starfish)", emoji: "⭐", vertebrate: false, mammal: false, note: "ผิวหนังมีหนามขรุขระ ไม่มีกระดูกสันหลัง" },
+            { name: "หอยทาก (Snail)", emoji: "🐌", vertebrate: false, mammal: false, note: "สัตว์ตัวนิ่มมีเปลือกหุ้ม" },
+            { name: "ยุง (Mosquito)", emoji: "🦟", vertebrate: false, mammal: false, note: "แมลงดูดเลือด ไม่มีกระดูก" },
+            { name: "ผีเสื้อ (Butterfly)", emoji: "🦋", vertebrate: false, mammal: false, note: "แมลงมีปีกแสนสวย" },
+            { name: "พยาธิตัวตืด (Tapeworm)", emoji: "🐛", vertebrate: false, mammal: false, note: "หนอนตัวแบนไม่มีกระดูกสันหลัง" }
+        ];
+
+        // ==================== APP STATE ====================
+        let globalScore = 0;
+        let highScores = { g1: 0, g2: 0, g3: 0 };
+        let activeGame = 0; // 0 = Home, 1, 2, 3
+
+        // Game 1 Variables
+        let g1Timer = null;
+        let g1TimeLeft = 30;
+        let g1Score = 0;
+        let g1CurrentAnimal = null;
+        let g1CardCount = 0;
+        let g1Criteria = "vertebrate";
+
+        // Game 2 Variables
+        let g2Timer = null;
+        let g2TimeLeft = 30;
+        let g2Score = 0;
+        let g2Condition = "";
+        let g2SpawnInterval = null;
+        let g2FloatingAnimals = [];
+
+        // Game 3 Variables
+        let g3Score = 0;
+        let g3Hearts = 5;
+        let g3CurrentAnimal = null;
+        let g3Timer = null;
+        let g3TimeLeft = 10;
+        let g3TargetBeastPos = 0;
+        let g3CorrectAnswers = 0;
+
+        // Initialize App on load
+        window.onload = function() {
+            loadHighScores();
+            updateGlobalUI();
+            setupDragAndDrop();
+        };
+
+        function loadHighScores() {
+            const saved = localStorage.getItem("bio_survival_scores");
+            if (saved) {
+                highScores = JSON.parse(saved);
+            }
+            updateHighScoresUI();
+        }
+
+        function saveHighScores() {
+            localStorage.setItem("bio_survival_scores", JSON.stringify(highScores));
+            updateHighScoresUI();
+        }
+
+        function updateHighScoresUI() {
+            document.getElementById("g1-best").innerText = highScores.g1;
+            document.getElementById("g2-best").innerText = highScores.g2;
+            document.getElementById("g3-best").innerText = highScores.g3;
+            
+            globalScore = highScores.g1 + highScores.g2 + highScores.g3;
+            document.getElementById("global-score").innerText = globalScore;
+        }
+
+        function updateGlobalUI() {}
+
+        // ==================== NAVIGATION ====================
+        function goHome() {
+            clearInterval(g1Timer);
+            clearInterval(g2Timer);
+            clearInterval(g2SpawnInterval);
+            clearInterval(g3Timer);
+            
+            const shootingArea = document.getElementById("g2-shooting-area");
+            if (shootingArea) {
+                const items = shootingArea.querySelectorAll('.g2-floating-item');
+                items.forEach(item => item.remove());
+            }
+
+            document.getElementById("screen-home").classList.remove("hidden");
+            document.getElementById("screen-game-1").classList.add("hidden");
+            document.getElementById("screen-game-2").classList.add("hidden");
+            document.getElementById("screen-game-3").classList.add("hidden");
+            document.getElementById("screen-game-over").classList.add("hidden");
+            document.getElementById("screen-creators").classList.add("hidden");
+
+            activeGame = 0;
+        }
+
+        function startGame(gameId) {
+            goHome();
+            document.getElementById("screen-home").classList.add("hidden");
+            
+            activeGame = gameId;
+            if (gameId === 1) {
+                document.getElementById("screen-game-1").classList.remove("hidden");
+                initGame1();
+            } else if (gameId === 2) {
+                document.getElementById("screen-game-2").classList.remove("hidden");
+                initGame2();
+            } else if (gameId === 3) {
+                document.getElementById("screen-game-3").classList.remove("hidden");
+                initGame3();
+            }
+        }
+
+        function retryCurrentGame() {
+            document.getElementById("screen-game-over").classList.add("hidden");
+            if (activeGame > 0) {
+                startGame(activeGame);
+            } else {
+                goHome();
+            }
+        }
+
+        function showHelp() {
+            document.getElementById("screen-help").classList.remove("hidden");
+        }
+
+        function closeHelp() {
+            document.getElementById("screen-help").classList.add("hidden");
+        }
+
+        // ==================== CREATORS CONTROL ====================
+        function showCreators() {
+            document.getElementById("screen-creators").classList.remove("hidden");
+        }
+
+        function closeCreators() {
+            document.getElementById("screen-creators").classList.add("hidden");
+        }
+
+        // ==================== GAME 1 LOGIC (CAGE SORTING) ====================
+        function initGame1() {
+            g1Score = 0;
+            g1TimeLeft = 30;
+            g1CardCount = 1;
+            document.getElementById("g1-score").innerText = g1Score;
+            document.getElementById("g1-time").innerText = g1TimeLeft + "s";
+            
+            g1Criteria = Math.random() > 0.5 ? "vertebrate" : "mammal";
+            
+            const cageLeft = document.getElementById("g1-cage-left-title");
+            const cageRight = document.getElementById("g1-cage-right-title");
+            
+            if (g1Criteria === "vertebrate") {
+                cageLeft.innerText = "มีกระดูกสันหลัง (กรงซ้าย)";
+                cageRight.innerText = "ไม่มีกระดูกสันหลัง (กรงขวา)";
+            } else {
+                cageLeft.innerText = "สัตว์เลี้ยงลูกด้วยนม (กรงซ้าย)";
+                cageRight.innerText = "ไม่เลี้ยงลูกด้วยนม (กรงขวา)";
+            }
+
+            spawnG1Card();
+
+            g1Timer = setInterval(() => {
+                g1TimeLeft--;
+                document.getElementById("g1-time").innerText = g1TimeLeft + "s";
+                if (g1TimeLeft <= 0) {
+                    endGame(g1Score, "หมดเวลาปฏิบัติการ! ระบบทำการกักกันตัวอย่างที่เหลือโดยอัตโนมัติ");
+                }
+            }, 1000);
+        }
+
+        function spawnG1Card() {
+            const randomIndex = Math.floor(Math.random() * animalDatabase.length);
+            g1CurrentAnimal = animalDatabase[randomIndex];
+            
+            document.getElementById("g1-card-code").innerText = "#B-" + String(g1CardCount).padStart(2, '0');
+            document.getElementById("g1-card-name").innerText = g1CurrentAnimal.name;
+            document.getElementById("g1-card-emoji").innerText = g1CurrentAnimal.emoji;
+            document.getElementById("g1-progress-card").innerText = g1CardCount + " / 🧩";
+
+            const card = document.getElementById("g1-card");
+            card.style.transform = "translate(0px, 0px) scale(1)";
+        }
+
+        function sortCardMobile(direction) {
+            const card = document.getElementById("g1-card");
+            let targetCage = "";
+            
+            if (direction === "left") {
+                card.style.transform = "translateX(-150px) rotate(-15deg) scale(0.5)";
+                card.style.opacity = "0";
+                targetCage = "left";
+            } else {
+                card.style.transform = "translateX(150px) rotate(15deg) scale(0.5)";
+                card.style.opacity = "0";
+                targetCage = "right";
+            }
+
+            setTimeout(() => {
+                evaluateG1Choice(targetCage);
+                card.style.opacity = "1";
+                card.style.transform = "none";
+            }, 200);
+        }
+
+        function evaluateG1Choice(cageSelected) {
+            let isCorrect = false;
+
+            if (g1Criteria === "vertebrate") {
+                if (cageSelected === "left" && g1CurrentAnimal.vertebrate) isCorrect = true;
+                if (cageSelected === "right" && !g1CurrentAnimal.vertebrate) isCorrect = true;
+            } else {
+                if (cageSelected === "left" && g1CurrentAnimal.mammal) isCorrect = true;
+                if (cageSelected === "right" && !g1CurrentAnimal.mammal) isCorrect = true;
+            }
+
+            if (isCorrect) {
+                g1Score += 10;
+                showToast("ถูกต้อง! บันทึกข้อมูลตัวอย่างเข้าระบบสำเร็จ +10 คะแนน", "success");
+            } else {
+                g1Score = Math.max(0, g1Score - 5);
+                showToast(`ผิดพลาด! ${g1CurrentAnimal.name} คือประเภท ${getAnimalTypeDescription(g1CurrentAnimal)} -5 คะแนน`, "error");
+            }
+
+            document.getElementById("g1-score").innerText = g1Score;
+            g1CardCount++;
+            spawnG1Card();
+        }
+
+        function getAnimalTypeDescription(animal) {
+            let desc = animal.vertebrate ? "มีกระดูกสันหลัง" : "ไม่มีกระดูกสันหลัง";
+            desc += " และ " + (animal.mammal ? "เลี้ยงลูกด้วยนม" : "ไม่เลี้ยงลูกด้วยนม");
+            return desc;
+        }
+
+        function setupDragAndDrop() {
+            const card = document.getElementById("g1-card");
+            const cageLeft = document.getElementById("g1-cage-left");
+            const cageRight = document.getElementById("g1-cage-right");
+
+            card.addEventListener("dragstart", (e) => {
+                e.dataTransfer.setData("text/plain", "animal_card");
+                card.classList.remove("float-anim");
+            });
+
+            card.addEventListener("dragend", () => {
+                card.classList.add("float-anim");
+            });
+
+            cageLeft.addEventListener("dragover", (e) => e.preventDefault());
+            cageLeft.addEventListener("dragenter", () => cageLeft.classList.add("bg-cyan-950/40"));
+            cageLeft.addEventListener("dragleave", () => cageLeft.classList.remove("bg-cyan-950/40"));
+            cageLeft.addEventListener("drop", (e) => {
+                e.preventDefault();
+                cageLeft.classList.remove("bg-cyan-950/40");
+                evaluateG1Choice("left");
+            });
+
+            cageRight.addEventListener("dragover", (e) => e.preventDefault());
+            cageRight.addEventListener("dragenter", () => cageRight.classList.add("bg-cyan-950/40"));
+            cageRight.addEventListener("dragleave", () => cageRight.classList.remove("bg-cyan-950/40"));
+            cageRight.addEventListener("drop", (e) => {
+                e.preventDefault();
+                cageRight.classList.remove("bg-cyan-950/40");
+                evaluateG1Choice("right");
+            });
+        }
+
+        // ==================== GAME 2 LOGIC (SHOOTER GAME) ====================
+        function initGame2() {
+            g2Score = 0;
+            g2TimeLeft = 30;
+            document.getElementById("g2-score").innerText = g2Score;
+            document.getElementById("g2-time").innerText = g2TimeLeft + "s";
+            
+            document.getElementById("g2-ready-screen").classList.remove("hidden");
+
+            const area = document.getElementById("g2-shooting-area");
+            const reticle = document.getElementById("g2-reticle");
+            area.addEventListener("mousemove", (e) => {
+                const rect = area.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                reticle.style.left = `${x}px`;
+                reticle.style.top = `${y}px`;
+                reticle.classList.remove("hidden");
+            });
+            area.addEventListener("mouseleave", () => {
+                reticle.classList.add("hidden");
+            });
+        }
+
+        function runGame2Loop() {
+            document.getElementById("g2-ready-screen").classList.add("hidden");
+            pickRandomG2Condition();
+
+            g2Timer = setInterval(() => {
+                g2TimeLeft--;
+                document.getElementById("g2-time").innerText = g2TimeLeft + "s";
+
+                if (g2TimeLeft <= 0) {
+                    clearInterval(g2Timer);
+                    clearInterval(g2SpawnInterval);
+                    endGame(g2Score, "สิ้นสุดการทดสอบวิเคราะห์ภาคสนามเสร็จสิ้นตามเวลากำหนด");
+                }
+            }, 1000);
+
+            g2SpawnInterval = setInterval(spawnG2FloatingAnimal, 900);
+        }
+
+        function pickRandomG2Condition() {
+            const conditions = [
+                { text: "สัตว์มีกระดูกสันหลัง", key: "vertebrate_true" },
+                { text: "สัตว์ไม่มีกระดูกสันหลัง", key: "vertebrate_false" },
+                { text: "สัตว์เลี้ยงลูกด้วยนม", key: "mammal_true" },
+                { text: "สัตว์ไม่เลี้ยงลูกด้วยนม", key: "mammal_false" }
+            ];
+            
+            const selected = conditions[Math.floor(Math.random() * conditions.length)];
+            g2Condition = selected.key;
+            
+            const condElem = document.getElementById("g2-target-condition");
+            condElem.innerText = selected.text;
+            condElem.classList.add("scale-110");
+            setTimeout(() => {
+                condElem.classList.remove("scale-110");
+            }, 300);
+        }
+
+        function spawnG2FloatingAnimal() {
+            const area = document.getElementById("g2-shooting-area");
+            if (!area) return;
+
+            const randomAnimal = animalDatabase[Math.floor(Math.random() * animalDatabase.length)];
+            const itemDiv = document.createElement("div");
+            itemDiv.className = "g2-floating-item absolute select-none flex flex-col items-center justify-center p-2 rounded-2xl bg-black/60 border border-cyan-950/80 cursor-pointer active:scale-95 transition-all duration-100 hover:border-cyan-500";
+            
+            const width = 85;
+            const startX = Math.random() * (area.clientWidth - width);
+            itemDiv.style.width = `${width}px`;
+            itemDiv.style.left = `${startX}px`;
+            itemDiv.style.bottom = `-100px`;
+
+            itemDiv.innerHTML = `
+                <span class="text-4xl filter drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">${randomAnimal.emoji}</span>
+                <span class="text-[9px] text-gray-300 font-bold text-center mt-1 truncate w-full">${randomAnimal.name.split(" ")[0]}</span>
+            `;
+
+            area.appendChild(itemDiv);
+
+            let positionY = -100;
+            const speed = 1.5 + Math.random() * 2;
+            const swingWidth = Math.random() * 30;
+            const swingSpeed = 0.01 + Math.random() * 0.02;
+            let tick = 0;
+
+            const moveTimer = setInterval(() => {
+                tick += swingSpeed;
+                positionY += speed;
+                itemDiv.style.bottom = `${positionY}px`;
+                
+                const currentX = startX + Math.sin(tick) * swingWidth;
+                itemDiv.style.left = `${currentX}px`;
+
+                if (positionY > area.clientHeight + 50) {
+                    clearInterval(moveTimer);
+                    itemDiv.remove();
+                }
+            }, 20);
+
+            itemDiv.addEventListener("mousedown", (e) => {
+                e.stopPropagation();
+                shootAnimal(randomAnimal, itemDiv, moveTimer);
+            });
+
+            itemDiv.addEventListener("touchstart", (e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                shootAnimal(randomAnimal, itemDiv, moveTimer);
+            });
+        }
+
+        function shootAnimal(animal, element, timer) {
+            let match = false;
+            
+            if (g2Condition === "vertebrate_true" && animal.vertebrate) match = true;
+            if (g2Condition === "vertebrate_false" && !animal.vertebrate) match = true;
+            if (g2Condition === "mammal_true" && animal.mammal) match = true;
+            if (g2Condition === "mammal_false" && !animal.mammal) match = true;
+
+            createSplashEffect(element);
+            clearInterval(timer);
+            element.remove();
+
+            if (match) {
+                g2Score += 15;
+                showToast(`เป้าหมายถูกต้อง! +15 คะแนน (${animal.name})`, "success");
+                if (Math.random() > 0.65) {
+                    pickRandomG2Condition();
+                }
+            } else {
+                g2Score = Math.max(0, g2Score - 10);
+                g2TimeLeft = Math.max(0, g2TimeLeft - 2);
+                document.getElementById("g2-time").innerText = g2TimeLeft + "s";
+                showToast(`เลือกเป้าหมายผิด! ${animal.name} ไม่ใช่เงื่อนไขที่กำหนด -2s`, "error");
+            }
+            
+            document.getElementById("g2-score").innerText = g2Score;
+        }
+
+        function createSplashEffect(element) {
+            const area = document.getElementById("g2-shooting-area");
+            const rect = element.getBoundingClientRect();
+            const parentRect = area.getBoundingClientRect();
+
+            const x = rect.left - parentRect.left + (rect.width / 2);
+            const y = rect.top - parentRect.top + (rect.height / 2);
+
+            const splash = document.createElement("div");
+            splash.className = "absolute w-12 h-12 border-4 border-cyan-400 rounded-full -translate-x-1/2 -translate-y-1/2 animate-ping pointer-events-none";
+            splash.style.left = `${x}px`;
+            splash.style.top = `${y}px`;
+            area.appendChild(splash);
+
+            setTimeout(() => splash.remove(), 600);
+        }
+
+        // ==================== GAME 3 LOGIC (HUNTER TRIVIA) ====================
+        function initGame3() {
+            g3Score = 0;
+            g3Hearts = 5;
+            g3TargetBeastPos = 0;
+            g3CorrectAnswers = 0;
+
+            document.getElementById("g3-score").innerText = g3Score;
+            updateG3HeartsUI();
+            spawnG3Question();
+        }
+
+        function updateG3HeartsUI() {
+            const container = document.getElementById("g3-hearts");
+            container.innerHTML = "";
+            for (let i = 0; i < 5; i++) {
+                const heart = document.createElement("i");
+                heart.className = i < g3Hearts ? "fa-solid fa-heart text-cyan-400 text-glow-cyan scale-110 transition-transform" : "fa-solid fa-heart-broken text-zinc-800";
+                container.appendChild(heart);
+            }
+        }
+
+        function spawnG3Question() {
+            clearInterval(g3Timer);
+
+            g3CurrentAnimal = animalDatabase[Math.floor(Math.random() * animalDatabase.length)];
+            
+            document.getElementById("g3-question-title").innerText = g3CurrentAnimal.name;
+            document.getElementById("g3-beast-emoji").innerText = g3CurrentAnimal.emoji;
+            document.getElementById("g3-beast-label").innerText = `สิ่งมีชีวิตปริศนา`;
+            document.getElementById("g3-qn-no").innerText = `วิเคราะห์เคสที่ ${g3Score + 1}`;
+
+            updateBeastPositionVisual(0);
+
+            g3TimeLeft = 10;
+            const timerBar = document.getElementById("g3-timer-bar");
+            const timerText = document.getElementById("g3-timer-text");
+            
+            g3Timer = setInterval(() => {
+                g3TimeLeft -= 0.1;
+                timerText.innerText = g3TimeLeft.toFixed(1) + "s";
+                
+                const percentage = (g3TimeLeft / 10) * 100;
+                timerBar.style.width = `${percentage}%`;
+
+                const progress = 100 - percentage;
+                updateBeastPositionVisual(progress);
+
+                if (g3TimeLeft <= 0) {
+                    clearInterval(g3Timer);
+                    damageG3Player("วิเคราะห์ล่าช้าเกินไป! ดาต้าคอมพิวเตอร์ล้มเหลว");
+                }
+            }, 1000 / 10);
+        }
+
+        function updateBeastPositionVisual(progressPercentage) {
+            const sprite = document.getElementById("g3-hunter-sprite");
+            const maxTravel = 150;
+            const currentTranslate = maxTravel - (maxTravel * (progressPercentage / 100));
+            sprite.style.transform = `translateX(${currentTranslate}px)`;
+        }
+
+        function submitG3Answer(selectedClassification) {
+            clearInterval(g3Timer);
+            let isCorrect = false;
+            
+            switch (selectedClassification) {
+                case "มีกระดูกสันหลัง": isCorrect = g3CurrentAnimal.vertebrate; break;
+                case "ไม่มีกระดูกสันหลัง": isCorrect = !g3CurrentAnimal.vertebrate; break;
+                case "สัตว์เลี้ยงลูกด้วยนม": isCorrect = g3CurrentAnimal.mammal; break;
+                case "สัตว์ไม่เลี้ยงลูกด้วยนม": isCorrect = !g3CurrentAnimal.mammal; break;
+            }
+
+            if (isCorrect) {
+                g3Score += 1;
+                document.getElementById("g3-score").innerText = g3Score;
+                showToast(`จำแนกสำเร็จ! เปิดระบบป้องกันหลบหนีได้สำเร็จ`, "success");
+                
+                const sprite = document.getElementById("g3-hunter-sprite");
+                sprite.style.transform = "translateX(200px) scale(0.8)";
+                
+                setTimeout(() => spawnG3Question(), 800);
+            } else {
+                damageG3Player(`ข้อมูลคลาดเคลื่อน! ${g3CurrentAnimal.name} คือ [${getAnimalTypeDescription(g3CurrentAnimal)}]`);
+            }
+        }
+
+        function damageG3Player(reason) {
+            g3Hearts--;
+            updateG3HeartsUI();
+            
+            const mainBox = document.getElementById("screen-game-3");
+            mainBox.classList.add("border-cyan-600", "glow-cyan");
+            setTimeout(() => mainBox.classList.remove("border-cyan-600", "glow-cyan"), 500);
+
+            showToast(reason, "error");
+
+            if (g3Hearts <= 0) {
+                setTimeout(() => {
+                    endGame(g3Score, "โล่พลังงานป้องกันห้องแล็บเสียหายทั้งหมด สิ้นสุดระบบสแกนฉุกเฉิน");
+                }, 800);
+            } else {
+                setTimeout(() => spawnG3Question(), 1500);
+            }
+        }
+
+        // ==================== ENDGAME & UTILITIES ====================
+        function endGame(scoreAchieved, message) {
+            clearInterval(g1Timer);
+            clearInterval(g2Timer);
+            clearInterval(g2SpawnInterval);
+            clearInterval(g3Timer);
+
+            let isNewBest = false;
+            if (activeGame === 1 && scoreAchieved > highScores.g1) { highScores.g1 = scoreAchieved; isNewBest = true; }
+            else if (activeGame === 2 && scoreAchieved > highScores.g2) { highScores.g2 = scoreAchieved; isNewBest = true; }
+            else if (activeGame === 3 && scoreAchieved > highScores.g3) { highScores.g3 = scoreAchieved; isNewBest = true; }
+
+            if (isNewBest) saveHighScores();
+
+            document.getElementById("game-over-title").innerText = isNewBest ? "NEW RECORD SET!" : "LAB DISCONNECTED";
+            document.getElementById("game-over-reason").innerText = message;
+            document.getElementById("final-score").innerText = scoreAchieved;
+            
+            const icon = document.getElementById("game-over-icon");
+            icon.className = isNewBest ? "fa-solid fa-trophy text-yellow-400 animate-bounce" : "fa-solid fa-circle-exclamation text-cyan-400";
+
+            document.getElementById("final-correct-count").innerText = activeGame === 3 ? scoreAchieved : Math.floor(scoreAchieved / 10);
+            document.getElementById("screen-game-over").classList.remove("hidden");
+        }
+
+        function showToast(message, type = "success") {
+            const toast = document.createElement("div");
+            toast.className = `fixed bottom-20 left-1/2 -translate-x-1/2 px-6 py-3 rounded-full border text-xs md:text-sm font-bold tracking-wide transition-all duration-300 transform translate-y-4 opacity-0 z-50 flex items-center gap-2 ${
+                type === 'success' ? 'bg-emerald-950/90 border-emerald-500 text-emerald-300' : 'bg-cyan-950/90 border-cyan-500 text-cyan-300'
+            }`;
+            
+            const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i> ${message}`;
+            
+            document.body.appendChild(toast);
+            setTimeout(() => toast.classList.remove("translate-y-4", "opacity-0"), 50);
+            setTimeout(() => {
+                toast.classList.add("translate-y-4", "opacity-0");
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
